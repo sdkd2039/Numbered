@@ -1,147 +1,780 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#121212">
+    <meta name="description" content="أنشئ تهنئتك الرمضانية بإضافة اسمك وتحميل التصميم بجودة عالية.">
+
     <title>تهاني المناسبات</title>
-    <!-- شعار الموقع في رأس الصفحة (Favicon) -->
+
     <link rel="icon" href="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/congrad.png" type="image/png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://file.garden">
+    <link rel="preconnect" href="https://files.catbox.moe">
+
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+
     <style>
-        /* تعريف الخط المخصص المرفوع على File Garden */
         @font-face {
             font-family: 'CamelFont';
             src: url('https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/TheYearofTheCamel-Bold.otf') format('opentype');
-            font-weight: bold;
+            font-weight: 700;
             font-style: normal;
             font-display: swap;
         }
 
-        :root { --primary: #3498db; --bg: #121212; --card: #1e1e1e; --text: #ffffff; }
-        body { font-family: 'CamelFont', 'Cairo', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-        .container { max-width: 600px; margin: auto; background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; }
-        .logo { max-width: 180px; height: auto; margin-bottom: 10px; }
-        .subtitle { font-size: 1.2rem; color: #b0b0b0; margin-top: 0; margin-bottom: 20px; }
-        .input-group { text-align: right; margin-bottom: 15px; }
-        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #ddd; }
-        .grid-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .option-card { padding: 15px; text-align: center; background: #333; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: 0.3s; }
-        .option-card.active { border-color: var(--primary); background: #444; }
-        .controls { display: grid; gap: 15px; margin-top: 20px; text-align: right; }
-        input[type="range"], input[type="text"] { width: 100%; cursor: pointer; box-sizing: border-box; }
-        input[type="text"] { padding: 10px; border-radius: 5px; border: none; background: #2a2a2a; color: white; font-family: 'CamelFont', 'Cairo', sans-serif; font-size: 1.1rem; }
-        button { padding: 12px; border-radius: 10px; border: none; background: var(--primary); color: white; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; font-family: 'CamelFont', 'Cairo', sans-serif; }
-        button:disabled { opacity: 0.5; cursor: not-allowed; }
-        #canvas { width: 100%; margin-top: 20px; border-radius: 15px; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-        .hidden { display: none; }
-        .loader { text-align: center; padding: 20px; color: var(--primary); font-weight: bold; }
-        #toast { position: fixed; bottom: 20px; left: 20px; background: #333; color: white; padding: 10px 20px; border-radius: 5px; display: none; z-index: 1000; }
+        :root {
+            color-scheme: dark;
+            --primary: #3498db;
+            --success: #27ae60;
+            --bg: #121212;
+            --card: #1e1e1e;
+            --surface: #2a2a2a;
+            --text: #ffffff;
+            --muted: #b0b0b0;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'CamelFont', 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 25px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.3);
+            text-align: center;
+        }
+
+        .logo {
+            display: block;
+            width: 180px;
+            max-width: 65%;
+            height: auto;
+            margin: 0 auto 12px;
+        }
+
+        .subtitle {
+            margin: 0 0 25px;
+            color: var(--muted);
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+            text-align: right;
+        }
+
+        .input-group label,
+        .controls label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ddd;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+            border: 1px solid #414141;
+            border-radius: 8px;
+            outline: none;
+            background: var(--surface);
+            color: white;
+            font-size: 1.05rem;
+            transition: border-color .2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            min-height: 52px;
+            padding: 12px 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
+        }
+
+        .option-card:hover {
+            background: #414141;
+        }
+
+        .option-card.active {
+            border-color: var(--primary);
+            background: #444;
+        }
+
+        .option-card:focus-visible,
+        button:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        .controls {
+            display: grid;
+            gap: 17px;
+            margin-top: 22px;
+            text-align: right;
+        }
+
+        .range-value {
+            color: var(--muted);
+            font-size: .85rem;
+            font-weight: normal;
+        }
+
+        input[type="range"] {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .color-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        input[type="color"] {
+            width: 52px;
+            height: 38px;
+            padding: 2px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity .2s, transform .2s;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(.98);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        #downloadBtn {
+            margin-top: 5px;
+            background: var(--success);
+        }
+
+        #canvas {
+            display: none;
+            width: 100%;
+            height: auto;
+            margin-top: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loader {
+            padding: 18px 10px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        #toast {
+            position: fixed;
+            right: 50%;
+            bottom: 20px;
+            z-index: 1000;
+            width: max-content;
+            max-width: calc(100% - 30px);
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #333;
+            color: white;
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(50%, 12px);
+            transition: .25s;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(50%, 0);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 19px 15px;
+                border-radius: 16px;
+            }
+
+            .grid-options {
+                gap: 8px;
+            }
+
+            .option-card {
+                min-height: 48px;
+                font-size: .95rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: .01ms !important;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-<div class="container">
-    <!-- شعار الموقع في الواجهة -->
-    <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/congrad.png" alt="شعار تهاني المناسبات" class="logo">
-    <div class="subtitle">شهر رمضان 🌘</div>
+<main class="container">
+
+    <img
+        src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/congrad.png"
+        alt="شعار تهاني المناسبات"
+        class="logo"
+        width="180"
+        decoding="async"
+    >
+
+    <h1 class="subtitle">شهر رمضان 🌘</h1>
 
     <div class="input-group">
         <label for="nameInput">الاسم:</label>
-        <input type="text" id="nameInput" placeholder="اكتب الاسم هنا..." oninput="render()">
+        <input
+            type="text"
+            id="nameInput"
+            placeholder="اكتب الاسم هنا..."
+            autocomplete="off"
+            maxlength="50"
+        >
     </div>
-    
-    <div class="input-group" style="text-align: right;">
+
+    <div class="input-group">
         <label>اختر التصميم:</label>
     </div>
+
     <div class="grid-options" id="gallery">
-        <div class="option-card" onclick="selectImg(this, 'https://files.catbox.moe/s0weco.png')">تصميم 1</div>
-        <div class="option-card" onclick="selectImg(this, 'https://files.catbox.moe/0lsitx.png')">تصميم 2</div>
-        <div class="option-card" onclick="selectImg(this, 'https://files.catbox.moe/rtl9tj.png')">تصميم 3</div>
-        <div class="option-card" onclick="selectImg(this, 'https://files.catbox.moe/cw2ekb.png')">تصميم 4</div>
-        <div class="option-card" onclick="selectImg(this, 'https://files.catbox.moe/5jm04u.png')">تصميم 5</div>
-        <div class="option-card" onclick="selectImg(this, 'https://files.catbox.moe/t7anfn.png')">تصميم 6</div>
+
+        <button type="button" class="option-card" data-src="https://files.catbox.moe/a0e6w2.png">تصميم 1</button>
+
+        <button type="button" class="option-card" data-src="https://files.catbox.moe/vr3ol3.png">تصميم 2</button>
+
+        <button type="button" class="option-card" data-src="https://files.catbox.moe/ysxag5.png">تصميم 3</button>
+
+        <button type="button" class="option-card" data-src="https://files.catbox.moe/g8cu32.png">تصميم 4</button>
+
+        <button type="button" class="option-card" data-src="https://files.catbox.moe/ceybb9.png">تصميم 5</button>
+
+        <button type="button" class="option-card" data-src="https://files.catbox.moe/1lazlf.png">تصميم 6</button>
+
     </div>
 
-    <div class="controls hidden" id="controlPanel">
-        <label>حجم الخط: <input type="range" id="fontSize" min="20" max="200" value="80" oninput="render()"></label>
-        <label>الإزاحة الأفقية (X): <input type="range" id="posX" min="0" max="100" value="50" oninput="render()"></label>
-        <label>الإزاحة الرأسية (Y): <input type="range" id="posY" min="0" max="100" value="70" oninput="render()"></label>
-        <label>لون الخط: <input type="color" id="fontColor" value="#ffffff" oninput="render()" style="width:15%; padding:0; border:none; background:none; cursor:pointer;"></label>
-        <button id="downloadBtn" class="hidden" onclick="download()" style="background: #27ae60; margin-top: 10px;">تحميل الصورة</button>
+    <section class="controls hidden" id="controlPanel" aria-label="إعدادات التصميم">
+
+        <label for="fontSize">
+            حجم الخط:
+            <span class="range-value" id="fontSizeValue">80</span>
+            <input type="range" id="fontSize" min="20" max="200" value="80">
+        </label>
+
+        <label for="posX">
+            الإزاحة الأفقية (X):
+            <span class="range-value" id="posXValue">50%</span>
+            <input type="range" id="posX" min="0" max="100" value="50">
+        </label>
+
+        <label for="posY">
+            الإزاحة الرأسية (Y):
+            <span class="range-value" id="posYValue">70%</span>
+            <input type="range" id="posY" min="0" max="100" value="70">
+        </label>
+
+        <div class="color-control">
+            <label for="fontColor">لون الخط:</label>
+            <input type="color" id="fontColor" value="#ffffff">
+        </div>
+
+        <button type="button" id="downloadBtn" disabled>
+            تحميل الصورة
+        </button>
+
+    </section>
+
+    <div id="loader" class="loader hidden" role="status" aria-live="polite">
+        جاري معالجة التصميم...
     </div>
 
-    <div id="loader" class="loader hidden">جاري المعالجة...</div>
-    <canvas id="canvas"></canvas>
-    <div id="toast"></div>
-</div>
+    <canvas id="canvas" aria-label="معاينة صورة التهنئة"></canvas>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+</main>
 
 <script>
-    let selectedSrc = "";
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
+'use strict';
 
-    function selectImg(el, src) {
-        document.querySelectorAll('.option-card').forEach(i => i.classList.remove('active'));
-        el.classList.add('active');
-        selectedSrc = src;
-        document.getElementById('controlPanel').classList.remove('hidden');
-        render(); 
+/* =========================================
+   العناصر الأساسية
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d', {
+    alpha: false
+});
+
+const nameInput = $('nameInput');
+const gallery = $('gallery');
+const controlPanel = $('controlPanel');
+const loader = $('loader');
+const downloadBtn = $('downloadBtn');
+const toast = $('toast');
+
+const fontSize = $('fontSize');
+const posX = $('posX');
+const posY = $('posY');
+const fontColor = $('fontColor');
+
+/* =========================================
+   الحالة والذاكرة المؤقتة
+========================================= */
+
+let selectedSrc = '';
+let selectedImage = null;
+let renderVersion = 0;
+let toastTimer = null;
+
+const imageCache = new Map();
+
+let canvasReady = false;
+
+/* =========================================
+   تحميل الصور مع التخزين المؤقت
+========================================= */
+
+function loadImage(src) {
+
+    if (imageCache.has(src)) {
+        return imageCache.get(src);
     }
 
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg; t.style.display = 'block';
-        setTimeout(() => t.style.display = 'none', 3000);
-    }
-
-    async function render() {
-        const name = document.getElementById('nameInput').value;
-        if (!selectedSrc || !name) return;
-
-        document.getElementById('loader').classList.remove('hidden');
-        canvas.style.display = 'none';
-
-        // التأكد من تحميل الخط المخصص قبل الرسم لمنع حدوث مشكلة في الـ Canvas
-        await document.fonts.load('bold 80px CamelFont');
+    const promise = new Promise((resolve, reject) => {
 
         const img = new Image();
-        img.crossOrigin = "Anonymous";
-        img.src = selectedSrc;
-        
-        img.onload = () => {
-            canvas.width = img.width;
-            canvas.height = img.height;
-            ctx.drawImage(img, 0, 0);
-            
-            let size = document.getElementById('fontSize').value;
-            let finalX = canvas.width * (document.getElementById('posX').value / 100);
-            let finalY = canvas.height * (document.getElementById('posY').value / 100);
 
-            // استخدام الخط الجديد المرفوع
-            ctx.font = `bold ${size}px CamelFont, Cairo, sans-serif`;
-            ctx.fillStyle = document.getElementById('fontColor').value;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            
-            if(ctx.measureText(name).width > canvas.width * 0.9) {
-                ctx.font = `bold ${size * 0.7}px CamelFont, Cairo, sans-serif`;
+        img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+
+        img.onload = async () => {
+
+            try {
+                if (img.decode) {
+                    await img.decode();
+                }
+            } catch (_) {
+                // الصورة محملة بالفعل، نتابع الرسم.
             }
 
-            ctx.fillText(name, finalX, finalY);
-            
-            document.getElementById('loader').classList.add('hidden');
-            canvas.style.display = 'block';
-            document.getElementById('downloadBtn').classList.remove('hidden');
+            resolve(img);
         };
+
+        img.onerror = () => {
+            reject(new Error('تعذر تحميل صورة التصميم.'));
+        };
+
+        img.src = src;
+    });
+
+    imageCache.set(src, promise);
+
+    promise.catch(() => {
+        if (imageCache.get(src) === promise) {
+            imageCache.delete(src);
+        }
+    });
+
+    return promise;
+}
+
+/* =========================================
+   تحميل الخطوط
+========================================= */
+
+let fontsPromise = null;
+
+function loadFonts() {
+
+    if (!fontsPromise) {
+
+        fontsPromise = (async () => {
+
+            if (!document.fonts) return;
+
+            try {
+                await Promise.all([
+                    document.fonts.load('700 80px CamelFont'),
+                    document.fonts.load('700 80px Cairo')
+                ]);
+            } catch (error) {
+                console.warn('تعذر تحميل أحد الخطوط:', error);
+            }
+
+        })();
+
     }
 
-    function download() {
-        const link = document.createElement('a');
-        link.download = `${document.getElementById('nameInput').value || 'تهنئة_رمضان'}.png`;
-        link.href = canvas.toDataURL('image/png', 1.0);
-        link.click();
-        showToast("تم التحميل بنجاح!");
+    return fontsPromise;
+}
+
+/* =========================================
+   اختيار التصميم
+========================================= */
+
+gallery.addEventListener('click', async event => {
+
+    const card = event.target.closest('.option-card');
+
+    if (!card) return;
+
+    gallery.querySelectorAll('.option-card').forEach(item => {
+        item.classList.toggle('active', item === card);
+        item.setAttribute('aria-pressed', item === card ? 'true' : 'false');
+    });
+
+    selectedSrc = card.dataset.src;
+
+    controlPanel.classList.remove('hidden');
+
+    await render();
+});
+
+/* =========================================
+   حساب حجم الخط المناسب
+========================================= */
+
+function getBestFontSize(name, maxWidth, requestedSize) {
+
+    const family = '"CamelFont", "Cairo", sans-serif';
+
+    let low = 8;
+    let high = Number(requestedSize);
+    let best = low;
+
+    while (low <= high) {
+
+        const middle = Math.floor((low + high) / 2);
+
+        ctx.font = `700 ${middle}px ${family}`;
+
+        const textWidth = ctx.measureText(name).width;
+
+        if (textWidth <= maxWidth) {
+            best = middle;
+            low = middle + 1;
+        } else {
+            high = middle - 1;
+        }
     }
+
+    return best;
+}
+
+/* =========================================
+   تحديث معاينة التصميم
+========================================= */
+
+async function render() {
+
+    const version = ++renderVersion;
+
+    const name = nameInput.value.trim();
+
+    if (!selectedSrc) return;
+
+    if (!name) {
+
+        canvas.style.display = 'none';
+        loader.classList.add('hidden');
+
+        canvasReady = false;
+        downloadBtn.disabled = true;
+
+        return;
+    }
+
+    loader.classList.remove('hidden');
+
+    canvas.style.display = 'none';
+    downloadBtn.disabled = true;
+
+    try {
+
+        const [img] = await Promise.all([
+            loadImage(selectedSrc),
+            loadFonts()
+        ]);
+
+        // منع رسم نتائج الطلبات القديمة.
+        if (version !== renderVersion) return;
+
+        selectedImage = img;
+
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+
+        if (!width || !height) {
+            throw new Error('أبعاد الصورة غير صالحة.');
+        }
+
+        // الاحتفاظ بدقة الصورة الأصلية.
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const requestedSize = Number(fontSize.value);
+
+        const x = width * (Number(posX.value) / 100);
+        const y = height * (Number(posY.value) / 100);
+
+        const maxWidth = width * 0.9;
+
+        const actualSize = getBestFontSize(
+            name,
+            maxWidth,
+            requestedSize
+        );
+
+        ctx.font = `700 ${actualSize}px "CamelFont", "Cairo", sans-serif`;
+
+        ctx.fillStyle = fontColor.value;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // دعم اتجاه النص العربي.
+        ctx.direction = 'rtl';
+
+        ctx.fillText(name, x, y, maxWidth);
+
+        if (version !== renderVersion) return;
+
+        canvasReady = true;
+
+        canvas.style.display = 'block';
+
+        downloadBtn.disabled = false;
+
+    } catch (error) {
+
+        if (version !== renderVersion) return;
+
+        console.error('Render error:', error);
+
+        canvasReady = false;
+
+        showToast(error.message || 'حدث خطأ أثناء معالجة الصورة.');
+
+    } finally {
+
+        if (version === renderVersion) {
+            loader.classList.add('hidden');
+        }
+
+    }
+}
+
+/* =========================================
+   تحديث الإعدادات
+========================================= */
+
+function updateRangeLabels() {
+
+    $('fontSizeValue').textContent = fontSize.value;
+
+    $('posXValue').textContent = posX.value + '%';
+
+    $('posYValue').textContent = posY.value + '%';
+}
+
+[nameInput, fontSize, posX, posY, fontColor].forEach(element => {
+
+    element.addEventListener('input', () => {
+
+        updateRangeLabels();
+
+        render();
+
+    });
+
+});
+
+updateRangeLabels();
+
+/* =========================================
+   تحميل الصورة بجودة PNG
+========================================= */
+
+async function download() {
+
+    if (!canvasReady || !selectedImage) {
+        showToast('يرجى اختيار تصميم أولاً.');
+        return;
+    }
+
+    downloadBtn.disabled = true;
+
+    const originalText = downloadBtn.textContent;
+
+    downloadBtn.textContent = 'جاري تجهيز الصورة...';
+
+    try {
+
+        const blob = await new Promise((resolve, reject) => {
+
+            canvas.toBlob(result => {
+
+                if (result) {
+                    resolve(result);
+                } else {
+                    reject(new Error('تعذر إنشاء ملف الصورة.'));
+                }
+
+            }, 'image/png');
+
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        const safeName = nameInput.value
+            .trim()
+            .replace(/[\\/:*?"<>|]/g, '_')
+            .slice(0, 50);
+
+        link.href = url;
+
+        link.download = `${safeName || 'تهنئة_رمضان'}.png`;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast('تم تجهيز الصورة بنجاح!');
+
+    } catch (error) {
+
+        console.error('Download error:', error);
+
+        showToast('تعذر تحميل الصورة. تحقق من مصدر التصميم.');
+
+    } finally {
+
+        downloadBtn.disabled = !canvasReady;
+
+        downloadBtn.textContent = originalText;
+
+    }
+}
+
+downloadBtn.addEventListener('click', download);
+
+/* =========================================
+   رسائل التنبيه
+========================================= */
+
+function showToast(message) {
+
+    toast.textContent = message;
+
+    toast.classList.add('show');
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+/* =========================================
+   تهيئة التطبيق
+========================================= */
+
+loadFonts().catch(error => {
+    console.warn('Font initialization:', error);
+});
+
 </script>
+
 </body>
 </html>
