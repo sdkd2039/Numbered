@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- مكتبة HLS لتشغيل البثوث المباشرة على جميع المتصفحات -->
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1" defer></script>
     <!-- مكتبة تحويل العناصر إلى صور للالتقاط والمشاركة -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 
@@ -1632,7 +1632,7 @@
                 </div>
             </div>
             <div class="live-stream-container" style="margin-top: 10px;">
-                <video id="quran-video" class="live-video-player" controls autoplay muted playsinline></video>
+                <iframe id="quran-video" class="live-video-player" title="قناة القرآن الكريم" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
         </div>
 
@@ -1645,7 +1645,7 @@
                 </div>
             </div>
             <div class="live-stream-container" style="margin-top: 10px;">
-                <video id="sunnah-video" class="live-video-player" controls autoplay muted playsinline></video>
+                <iframe id="sunnah-video" class="live-video-player" title="قناة السنة النبوية" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
         </div>
     </div>
@@ -1678,26 +1678,150 @@
     ];
     let currentRadioIndex = 0;
 
+
+    // مشغّل HLS يبدأ بأعلى جودة متاحة في البث ويعيد الاتصال تلقائيًا عند الانقطاع
+    function createHdHls(video, url) {
+        const hls = new Hls({
+            capLevelToPlayerSize: false,   // لا تخفّض الجودة بسبب صغر حجم المشغّل
+            startLevel: -1,
+            abrEwmaDefaultEstimate: 8000000, // افترض اتصالًا سريعًا في البداية
+            liveSyncDurationCount: 3,
+            enableWorker: true
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+            const top = hls.levels.length - 1; // المستويات مرتبة من الأقل للأعلى
+            if (top >= 0) { hls.startLevel = top; hls.nextLevel = top; }
+            console.log('HLS levels:', hls.levels.map(l => l.width + 'x' + l.height + ' @' + Math.round(l.bitrate / 1000) + 'kbps'));
+        });
+        hls.on(Hls.Events.ERROR, function (e, data) {
+            if (!data.fatal) return;
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+        });
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        return hls;
+    }
+
+    const YT_AUTOPLAY = true; // الجوال: يبدأ تلقائيًا بدون صوت
+
+    // ===== بث يوتيوب الرسمي لقناتي القرآن الكريم والسنة النبوية =====
+    // الرابط مبني على معرّف القناة، فيعرض البث المباشر الحالي دائمًا.
+    // إذا انتهى البث أو تعطّل، يُعاد تحميل المشغّل تلقائيًا ليلتقط البث الجديد.
+    const YT_LIVE_CHANNELS = {
+        'quran-video':  { channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' }, // @SaudiQuranTv
+        'sunnah-video': { channel: 'UCROKYPep-UuODNwyipe6JMw', video: '10aUPlTW8wQ' }  // @SaudiSunnahTv
+    };
+    // اختياري: رابط Google Apps Script يرجّع رقم البث الحالي لكل قناة (انظر ملف live-resolver.gs)
+    // إذا تركته فاضي، يُستخدم رقم الفيديو أعلاه، وإذا انتهى ينتقل تلقائيًا لرابط القناة.
+    const LIVE_RESOLVER_URL = '';
+
+    const ytState = {};
+    const ytMode = {};
+    const ytReloadTimers = {};
+
+    function ytParams(autoplay) {
+        return new URLSearchParams({
+            enablejsapi: '1',
+            playsinline: '1',
+            rel: '0',
+            autoplay: autoplay ? '1' : '0',
+            mute: autoplay ? '1' : '0',
+            origin: location.origin
+        });
+    }
+
+    async function resolveLiveVideo(cfg) {
+        if (!LIVE_RESOLVER_URL) return;
+        try {
+            const r = await fetch(LIVE_RESOLVER_URL + '?channel=' + encodeURIComponent(cfg.channel), { cache: 'no-store' });
+            const j = await r.json();
+            if (j && /^[\w-]{11}$/.test(j.videoId || '')) cfg.video = j.videoId;
+        } catch (err) { /* نكمل بالرقم الموجود */ }
+    }
+
+    async function loadYtLive(id, autoplay, forceChannel) {
+        const f = document.getElementById(id);
+        const cfg = YT_LIVE_CHANNELS[id];
+        if (!f || !cfg) return;
+        await resolveLiveVideo(cfg);
+        ytState[id] = -1;
+        const params = ytParams(autoplay);
+        let src;
+        if (cfg.video && !forceChannel) {
+            ytMode[id] = 'video';
+            src = 'https://www.youtube.com/embed/' + cfg.video + '?' + params.toString();
+        } else {
+            ytMode[id] = 'channel';
+            params.set('channel', cfg.channel);
+            src = 'https://www.youtube.com/embed/live_stream?' + params.toString();
+        }
+        f.onload = function () {
+            // اطلب من يوتيوب يرسل حالة المشغّل (تشغيل/إيقاف/انتهاء)
+            f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: id }), '*');
+        };
+        f.src = src;
+    }
+
+    function ytCommand(id, func) {
+        const f = document.getElementById(id);
+        if (f && f.contentWindow) {
+            f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*');
+        }
+    }
+
+    function scheduleYtReload(id, delayMs) {
+        clearTimeout(ytReloadTimers[id]);
+        ytReloadTimers[id] = setTimeout(function () {
+            // إذا رقم الفيديو انتهى/تعطّل، جرّب رابط القناة (ومعه المحلل إن وُجد)
+            const useChannel = ytMode[id] === 'video' && !LIVE_RESOLVER_URL;
+            loadYtLive(id, YT_AUTOPLAY, useChannel);
+        }, delayMs);
+    }
+
+    function updateYtButton(id) {
+        const btn = document.getElementById(id.replace('-video', '-btn'));
+        const icon = btn && btn.querySelector('i');
+        if (icon) icon.className = ytState[id] === 1 ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+
+    window.addEventListener('message', function (e) {
+        if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+        let d;
+        try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+        const id = Object.keys(YT_LIVE_CHANNELS).find(function (k) {
+            const f = document.getElementById(k);
+            return f && f.contentWindow === e.source;
+        });
+        if (!id || !d) return;
+
+        if (d.event === 'onError') { scheduleYtReload(id, ytMode[id] === 'video' ? 3000 : 30000); return; }
+
+        let st;
+        if (d.event === 'onStateChange') st = d.info;
+        else if (d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
+        if (typeof st !== 'number') return;
+
+        ytState[id] = st;
+        updateYtButton(id);
+        if (st === 0) scheduleYtReload(id, 15000); // انتهى البث ← جيب البث الجديد
+    });
+
+    // كل 10 دقائق: أي مشغّل ما يشتغل حاليًا يُعاد تحميله عشان يلتقط أحدث بث
+    setInterval(function () {
+        Object.keys(YT_LIVE_CHANNELS).forEach(function (id) {
+            if (ytState[id] !== 1 && ytState[id] !== 3) loadYtLive(id, YT_AUTOPLAY);
+        });
+    }, 10 * 60 * 1000);
+
+    function initYtLive() {
+        Object.keys(YT_LIVE_CHANNELS).forEach(function (id) { loadYtLive(id, YT_AUTOPLAY); });
+    }
+
     function initLiveAudio() {
         loadCurrentRadioStation(false);
 
-        // قناة القرآن الكريم
-        const quranVideo = document.getElementById("quran-video");
-        const quranUrl = "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8";
-        if (quranVideo && typeof Hls !== 'undefined' && Hls.isSupported()) {
-            const hlsQuran = new Hls(); hlsQuran.loadSource(quranUrl); hlsQuran.attachMedia(quranVideo);
-        } else if (quranVideo && quranVideo.canPlayType("application/vnd.apple.mpegurl")) {
-            quranVideo.src = quranUrl;
-        }
-
-        // قناة السنة النبوية
-        const sunnahVideo = document.getElementById("sunnah-video");
-        const sunnahUrl = "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8";
-        if (sunnahVideo && typeof Hls !== 'undefined' && Hls.isSupported()) {
-            const hlsSunnah = new Hls(); hlsSunnah.loadSource(sunnahUrl); hlsSunnah.attachMedia(sunnahVideo);
-        } else if (sunnahVideo && sunnahVideo.canPlayType("application/vnd.apple.mpegurl")) {
-            sunnahVideo.src = sunnahUrl;
-        }
+        initYtLive();
     }
 
     function loadCurrentRadioStation(autoPlay = true) {
