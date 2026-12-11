@@ -1645,7 +1645,7 @@
                 </div>
             </div>
             <div class="live-stream-container" style="margin-top: 10px;">
-                <iframe id="sunnah-video" class="live-video-player" title="قناة السنة النبوية" src="https://www.elahmad.ru/tv/watchtv.php?id=sunna_tv" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <iframe id="sunnah-video" class="live-video-player" title="قناة السنة النبوية" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
         </div>
     </div>
@@ -1709,8 +1709,8 @@
     // الرابط مبني على معرّف القناة، فيعرض البث المباشر الحالي دائمًا.
     // إذا انتهى البث أو تعطّل، يُعاد تحميل المشغّل تلقائيًا ليلتقط البث الجديد.
     const YT_LIVE_CHANNELS = {
-        'quran-video':  { channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' } // @SaudiQuranTv
-        // قناة السنة النبوية تُعرض من elahmad.ru مباشرة (انظر وسم iframe)
+        'quran-video':  { channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' }, // @SaudiQuranTv
+        'sunnah-video': { channel: 'UCROKYPep-UuODNwyipe6JMw', video: 'N49rpEA5DiQ' }  // @SaudiSunnahTv
     };
     // اختياري: رابط Google Apps Script يرجّع رقم البث الحالي لكل قناة (انظر ملف live-resolver.gs)
     // إذا تركته فاضي، يُستخدم رقم الفيديو أعلاه، وإذا انتهى ينتقل تلقائيًا لرابط القناة.
