@@ -385,6 +385,43 @@
             transform: scale(0.92); 
         }
 
+        /* أزرار التنقل بين الأذكار (بديل واضح للسحب) */
+        .dhikr-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+        .dhikr-nav-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .dhikr-nav-btn:active { transform: scale(0.92); background: rgba(197, 168, 128, 0.2); }
+        .counter-btn, .dhikr-share-btn, .sub-tab-btn, .mobile-nav-item, .tab-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .dhikr-done-badge {
+            display: none;
+            color: #4ade80;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .dhikr-card.done .dhikr-done-badge { display: block; }
+        .dhikr-card.done .counter-btn { background: radial-gradient(circle at 35% 30%, #86efac, #22c55e 60%, #15803d); animation: none; }
+        .dhikr-count-pop { animation: countPop 0.18s ease; }
+        @keyframes countPop { 50% { transform: scale(1.18); } }
+
         .dhikr-share-actions {
             display: flex;
             gap: 10px;
@@ -1903,6 +1940,11 @@
         renderDhikrCard(cat);
     }
 
+    function stepDhikr(delta) {
+        currentDhikrIndex += delta;
+        renderDhikrCard(currentCategory);
+    }
+
     function renderDhikrCard(cat) {
         const container = document.getElementById('dhikr-container');
         const list = dhikrData.filter(d => d.cat === cat);
@@ -1917,12 +1959,16 @@
         let progress = (count / targetNum) * 100;
 
         container.innerHTML = `
-        <div class="dhikr-card animate-slowmo" id="active-dhikr-card">
-            <div style="text-align:center; margin-bottom:5px; color:var(--text-muted)">ذكر ${currentDhikrIndex + 1} من ${list.length}</div>
-            <div class="dhikr-hint"><i class="fa-solid fa-arrows-left-right"></i> اسحب يميناً أو يساراً للتنقل بين الأذكار</div>
+        <div class="dhikr-card animate-slowmo${count >= targetNum ? ' done' : ''}" id="active-dhikr-card">
+            <div class="dhikr-nav-row">
+                <button class="dhikr-nav-btn" onclick="stepDhikr(-1)" aria-label="الذكر السابق"><i class="fa-solid fa-chevron-right"></i></button>
+                <div>ذكر ${currentDhikrIndex + 1} من ${list.length}</div>
+                <button class="dhikr-nav-btn" onclick="stepDhikr(1)" aria-label="الذكر التالي"><i class="fa-solid fa-chevron-left"></i></button>
+            </div>
             <h3 class="dhikr-text" style="text-align:center; font-size: 1.4rem;">${d.text}</h3>
-            <div class="progress-bar" style="width:100%; height:8px; margin: 15px 0;"><div class="progress-fill" style="width:${progress}%"></div></div>
-            <div style="font-size: 1.5rem; font-weight: bold; color: #c5a880; text-align:center; margin-bottom:15px;">${count} / ${d.target}</div>
+            <div class="progress-bar" style="width:100%; height:8px; margin: 15px 0;"><div class="progress-fill" id="dhikr-progress" style="width:${progress}%"></div></div>
+            <div id="dhikr-count" style="font-size: 1.5rem; font-weight: bold; color: #c5a880; text-align:center; margin-bottom:15px;">${count} / ${d.target}</div>
+            <div class="dhikr-done-badge"><i class="fa-solid fa-check"></i> تم</div>
             <button class="counter-btn" style="margin: 0 auto 15px;" onclick="incDhikr('${d.id}', '${cat}')"><i class="fa-solid fa-plus"></i></button>
             <div class="dhikr-share-actions">
                 <button class="dhikr-share-btn" onclick="openDhikrShareModal()"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
@@ -1937,36 +1983,92 @@
         const card = document.getElementById('active-dhikr-card');
         if (!card) return;
 
-        let startX = 0;
-        const processSwipe = (endX) => {
-            const diff = endX - startX;
-            if (Math.abs(diff) > 50) {
-                currentDhikrIndex += (diff > 0) ? 1 : -1;
+        let startX = 0, startY = 0, startT = 0;
+        // سحب أفقي واضح فقط، حتى لا يتغير الذكر أثناء تمرير الصفحة لأعلى/أسفل
+        const processSwipe = (endX, endY) => {
+            const dx = endX - startX;
+            const dy = endY - startY;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - startT < 800) {
+                currentDhikrIndex += (dx > 0) ? 1 : -1;
                 renderDhikrCard(cat);
             }
         };
 
-        card.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; }, { passive: true });
-        card.addEventListener('touchend', e => { processSwipe(e.changedTouches[0].screenX); }, { passive: true });
+        card.addEventListener('touchstart', e => {
+            const t = e.changedTouches[0];
+            startX = t.screenX; startY = t.screenY; startT = Date.now();
+        }, { passive: true });
+        card.addEventListener('touchend', e => {
+            if (e.target.closest && e.target.closest('button')) return;
+            const t = e.changedTouches[0];
+            processSwipe(t.screenX, t.screenY);
+        }, { passive: true });
 
         let isMouseDown = false;
-        card.addEventListener('mousedown', e => { startX = e.clientX; isMouseDown = true; });
+        card.addEventListener('mousedown', e => { startX = e.clientX; startY = e.clientY; startT = Date.now(); isMouseDown = true; });
         card.addEventListener('mouseup', e => {
             if (!isMouseDown) return;
             isMouseDown = false;
-            processSwipe(e.clientX);
+            processSwipe(e.clientX, e.clientY);
         });
     }
 
+    let dhikrAdvanceTimer = null;
+    function haptic(pattern) {
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+    }
+
+    // زيادة العداد بدون إعادة رسم البطاقة (بدون وميض)، مع اهتزاز خفيف
+    // وعند إكمال العدد ينتقل تلقائيًا للذكر التالي
     function incDhikr(id, cat) {
         let count = parseInt(localStorage.getItem(`c_${id}`) || 0);
-        let dhikr = dhikrData.find(d => d.id === id);
-        let targetNum = parseInt(dhikr?.target) || 1;
-        if (dhikr && count < targetNum) {
-            localStorage.setItem(`c_${id}`, count + 1);
+        const dhikr = dhikrData.find(d => d.id === id);
+        if (!dhikr) return;
+        const targetNum = parseInt(dhikr.target) || 1;
+        if (count >= targetNum) { haptic(10); return; }
+
+        count += 1;
+        localStorage.setItem(`c_${id}`, count);
+
+        const countEl = document.getElementById('dhikr-count');
+        const fillEl = document.getElementById('dhikr-progress');
+        const card = document.getElementById('active-dhikr-card');
+        if (!countEl || !fillEl || !card) { renderDhikrCard(cat); return; }
+
+        countEl.innerText = `${count} / ${dhikr.target}`;
+        countEl.classList.remove('dhikr-count-pop');
+        void countEl.offsetWidth;
+        countEl.classList.add('dhikr-count-pop');
+        fillEl.style.width = `${(count / targetNum) * 100}%`;
+
+        if (count < targetNum) { haptic(15); return; }
+
+        card.classList.add('done');
+        haptic([40, 60, 40]);
+        const list = dhikrData.filter(d => d.cat === cat);
+        if (currentDhikrIndex < list.length - 1) {
+            const doneIndex = currentDhikrIndex;
+            clearTimeout(dhikrAdvanceTimer);
+            dhikrAdvanceTimer = setTimeout(() => {
+                if (currentCategory === cat && currentDhikrIndex === doneIndex) stepDhikr(1);
+            }, 700);
         }
-        renderDhikrCard(cat);
     }
+
+    // زر الرجوع في تطبيق الجوال: يغلق النوافذ المفتوحة، ثم يرجع لـ«تلاوات»، ثم يخرج
+    window.numberedAppBack = function () {
+        const openOverlay = document.querySelector('.share-modal-overlay.open, .image-lightbox-overlay.open, .download-modal-overlay.open');
+        if (openOverlay) {
+            openOverlay.classList.remove('open');
+            return 'handled';
+        }
+        const active = document.querySelector('.panel-content.active');
+        if (active && active.id !== 'panel-telawat') {
+            switchTab('telawat', null);
+            return 'handled';
+        }
+        return 'exit';
+    };
 
     function getCategoryFullName(cat) {
         if (cat === 'الصباح') return 'أذكار الصباح';
