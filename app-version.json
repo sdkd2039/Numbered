@@ -1,0 +1,10 @@
+{
+  "versionCode": 111,
+  "versionName": "1.1.1",
+  "url": "https://numbered.casacam.net/",
+  "required": false,
+  "notes": [
+    "هذا الملف يخبر تطبيق معدودات بآخر إصدار منشور.",
+    "عند نشر إصدار جديد: ارفع versionCode و versionName، واكتب رابط التحميل في url، والمميزات الجديدة هنا."
+  ]
+}
