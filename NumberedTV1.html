@@ -621,6 +621,46 @@
             padding-right: 15px;
         }
 
+        /* ===== تحكم الريموت: أداء أخف وتركيز واضح ===== */
+        /* الضبابية الخلفية ثقيلة جدًا على معالجات التلفزيون والبطاقات شبه معتمة أصلًا */
+        .box-card, .tv-sidebar, .menu-toggle-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        .box-card { background: rgba(22, 27, 34, 0.97); }
+        html { scroll-behavior: auto; }
+
+        .tab-btn:focus { transform: scale(1.04); box-shadow: 0 0 0 3px var(--accent-gold); }
+        .tab-btn.active:focus { border-color: #fff; box-shadow: 0 0 0 3px #fff, 0 6px 20px rgba(0, 82, 204, 0.5); }
+        .countdown-item:focus, .pulse-post-card:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px var(--accent-gold);
+            background: rgba(22, 27, 34, 0.98);
+        }
+        .sub-tab-btn:focus { transform: scale(1.06); box-shadow: 0 0 0 3px #fff; }
+        .dhikr-arrow-btn:focus, .radio-nav-btn:focus { box-shadow: 0 0 0 3px var(--accent-gold); }
+        .counter-btn:focus { box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(197, 168, 128, 0.5); }
+        .ctrl-btn:focus { box-shadow: 0 0 0 3px #fff; }
+        .search-input:focus { box-shadow: 0 0 0 3px var(--accent-gold); }
+        .search-input.editing { border-color: #fff; background: rgba(30, 36, 45, 0.98); }
+
+        .tv-toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(13, 17, 23, 0.97);
+            color: #fff;
+            border: 2px solid var(--accent-gold);
+            border-radius: 16px;
+            padding: 16px 30px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            z-index: 200000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .tv-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
         .animate-slowmo { animation: slowMotion 0.3s ease; }
         @keyframes slowMotion { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     </style>
@@ -668,7 +708,7 @@
             </button>
         </div>
 
-        <div class="sidebar-version">إصدار التلفزيون 1.0.7</div>
+        <div class="sidebar-version">إصدار التلفزيون 1.0.8</div>
     </aside>
 
     <main class="main-content-area" id="mainContentArea">
@@ -866,7 +906,10 @@
 
         const hlsInstances = {};
 
+        let liveStreamsReady = false;
         function initLiveStreams() {
+            if (liveStreamsReady) return;
+            liveStreamsReady = true;
             setupLiveStreamPlayer('quran-video', 'https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8');
             setupLiveStreamPlayer('sunnah-video', 'https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8');
             loadActiveRadio();
@@ -877,7 +920,7 @@
             if (!video) return;
 
             if (Hls.isSupported()) {
-                const hls = new Hls();
+                const hls = new Hls({ autoStartLoad: false });
                 hlsInstances[videoId] = hls;
                 hls.loadSource(url);
                 hls.attachMedia(video);
@@ -894,7 +937,9 @@
 
             stopAllOtherMedia(video);
 
+            const hls = hlsInstances[videoId];
             if (video.paused) {
+                if (hls) hls.startLoad(-1);
                 video.play().then(() => {
                     icon.className = 'fa-solid fa-pause';
                 }).catch(e => {
@@ -902,6 +947,7 @@
                 });
             } else {
                 video.pause();
+                if (hls) hls.stopLoad();
                 icon.className = 'fa-solid fa-play';
             }
         }
@@ -922,7 +968,7 @@
             }
 
             if (Hls.isSupported()) {
-                radioHlsInstance = new Hls();
+                radioHlsInstance = new Hls({ autoStartLoad: false });
                 radioHlsInstance.loadSource(radio.url);
                 radioHlsInstance.attachMedia(audio);
             } else if (audio.canPlayType("application/vnd.apple.mpegurl")) {
@@ -948,6 +994,7 @@
             stopAllOtherMedia(audio);
 
             if (audio.paused) {
+                if (radioHlsInstance) radioHlsInstance.startLoad(-1);
                 audio.play().then(() => {
                     icon.className = 'fa-solid fa-pause';
                 }).catch(e => {
@@ -955,6 +1002,7 @@
                 });
             } else {
                 audio.pause();
+                if (radioHlsInstance) radioHlsInstance.stopLoad();
                 icon.className = 'fa-solid fa-play';
             }
         }
@@ -986,13 +1034,13 @@
                 return;
             }
             list.innerHTML = items.map((item, index) => `
-                <div class="telawat-post-card" tabindex="0">
+                <div class="telawat-post-card">
                     <div class="telawat-header-info">
                         <h3 class="search-title" style="font-size: 1.5rem; font-weight: 900; color: #fff;">${item.title}</h3>
                         <div class="search-reader" style="color: var(--accent-gold); font-weight: bold; font-size: 1.2rem;">${item.reader}</div>
                     </div>
                     <div class="telawat-media-wrapper">
-                        <video id="tel-media-${index}" preload="metadata" playsinline>
+                        <video id="tel-media-${index}" preload="none" playsinline>
                             <source src="${item.downloadUrl}" type="video/mp4">
                         </video>
                         <div class="custom-player-box">
@@ -1012,9 +1060,20 @@
                     </div>
                 </div>`).join('');
             
+            // تحميل بيانات المقطع فقط عند اقترابه من الشاشة، بدل تحميل كل المقاطع دفعة واحدة
+            const lazyMeta = ('IntersectionObserver' in window) ? new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const v = entry.target;
+                    obs.unobserve(v);
+                    if (v.preload === 'none') { v.preload = 'metadata'; v.load(); }
+                });
+            }, { rootMargin: '600px 0px' }) : null;
+
             items.forEach((_, index) => {
                 const media = document.getElementById(`tel-media-${index}`);
                 if (!media) return;
+                if (lazyMeta) lazyMeta.observe(media); else media.preload = 'metadata';
                 media.addEventListener('timeupdate', () => updateTelawatUI(index));
                 media.addEventListener('loadedmetadata', () => {
                     document.getElementById(`tel-duration-${index}`).innerText = formatTime(media.duration);
@@ -1142,6 +1201,10 @@
 
             const d = list[currentDhikrIndex];
             let count = parseInt(localStorage.getItem(`c_${d.id}`) || 0);
+            const prevFocus = document.activeElement;
+            const refocusSel = (prevFocus && container.contains(prevFocus))
+                ? (prevFocus.classList.contains('counter-btn') ? '.counter-btn' : `.dhikr-arrow-btn[title="${prevFocus.title}"]`)
+                : null;
 
             container.innerHTML = `
             <div class="dhikr-card animate-slowmo">
@@ -1154,6 +1217,10 @@
                 <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-gold); margin-bottom:25px;">${count} / ${d.target}</div>
                 <button class="counter-btn" onclick="incDhikr('${d.id}', '${cat}')" tabindex="0"><i class="fa-solid fa-plus"></i></button>
             </div>`;
+            if (refocusSel) {
+                const again = container.querySelector(refocusSel);
+                if (again) again.focus({ preventScroll: true });
+            }
         }
 
         function incDhikr(id, cat) {
@@ -1268,13 +1335,308 @@
         window.addEventListener('DOMContentLoaded', () => {
             fetchAllData();
             fetchPulseData();
-            initLiveStreams();
             
             startCountdown('timer-ramadan', '2027-02-08T00:00:00');
             startCountdown('timer-fitr', '2027-03-08T00:00:00');
             startCountdown('timer-hajj', '2027-05-08T00:00:00');
             startCountdown('timer-adha', '2027-05-16T00:00:00');
         });
+    </script>
+    <script>
+    /* =====================================================================
+       تحكم الريموت (أسهم + موافق + رجوع + أزرار الوسائط)
+       - الأسهم تنقل التركيز إلى أقرب عنصر في الاتجاه المضغوط.
+       - القائمة الجانبية: أعلى/أسفل يبدّل القسم مباشرة، يسار أو موافق يدخل للمحتوى.
+       - من المحتوى: يمين عند الحافة يرجع للقائمة.
+       - النصوص الطويلة تتمرر تدريجيًا قبل الانتقال للعنصر التالي.
+       - رجوع: من المحتوى إلى القائمة، ثم إلى «تلاوات»، ثم ضغطتان للخروج.
+       ===================================================================== */
+    (function tvRemote() {
+        const sidebar = document.getElementById('tvSidebar');
+        const menuBtn = document.querySelector('.menu-toggle-btn');
+        const searchInput = document.getElementById('searchInput');
+        const FOCUSABLE = 'button, input, a[href], [tabindex]:not([tabindex="-1"])';
+        const EDGE = 90;                 // هامش أمان أعلى/أسفل الشاشة
+        const lastFocusByPanel = {};
+        let switchTimer = null;
+        let lastMediaBtn = null;
+        let exitArmedUntil = 0;
+        let editing = false;
+
+        const sidebarOpen = () => !sidebar.classList.contains('closed');
+        const activePanel = () => document.querySelector('.panel-content.active');
+        const inSidebar = el => !!el && sidebar.contains(el);
+        const inContent = el => { const p = activePanel(); return !!el && !!p && p.contains(el); };
+        const tabIdOf = btn => ((btn.getAttribute('onclick') || '').match(/switchTab\('(\w+)'/) || [])[1];
+        const activeTabBtn = () => sidebar.querySelector('.tab-btn.active') || sidebar.querySelector('.tab-btn');
+
+        function visible(el) {
+            if (!el || el.disabled || !el.getClientRects().length) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        }
+        const sidebarItems = () => [menuBtn, ...(sidebarOpen() ? sidebar.querySelectorAll('.tab-btn') : [])].filter(visible);
+        const contentItems = () => { const p = activePanel(); return p ? [...p.querySelectorAll(FOCUSABLE)].filter(visible) : []; };
+
+        // أقرب عنصر في الاتجاه المطلوب (حسب مواقع العناصر على الشاشة)
+        function pick(from, dir, list) {
+            const a = from.getBoundingClientRect();
+            const acx = (a.left + a.right) / 2, acy = (a.top + a.bottom) / 2;
+            let best = null, bestScore = Infinity;
+            for (const el of list) {
+                if (el === from || el.contains(from) || from.contains(el)) continue;
+                const b = el.getBoundingClientRect();
+                let primary, ortho, centerOff;
+                if (dir === 'down' || dir === 'up') {
+                    primary = dir === 'down' ? b.top - a.bottom : a.top - b.bottom;
+                    if (primary < -4) continue;
+                    ortho = Math.max(0, Math.max(a.left, b.left) - Math.min(a.right, b.right));
+                    centerOff = Math.abs((b.left + b.right) / 2 - acx);
+                } else {
+                    primary = dir === 'right' ? b.left - a.right : a.left - b.right;
+                    if (primary < -4) continue;
+                    ortho = Math.max(0, Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom));
+                    centerOff = Math.abs((b.top + b.bottom) / 2 - acy);
+                }
+                // العناصر المحاذية في نفس الصف/العمود مقدَّمة دائمًا على غيرها
+                const score = Math.max(0, primary) + (ortho > 0 ? 1500 + ortho * 3 : 0) + centerOff * 0.05;
+                if (score < bestScore) { bestScore = score; best = el; }
+            }
+            return best;
+        }
+
+        function scrollPage(dy, fast) {
+            window.scrollBy({ top: dy, behavior: fast ? 'auto' : 'smooth' });
+        }
+
+        function reveal(el, fast) {
+            if (inSidebar(el) || el === menuBtn) return;
+            const r = el.getBoundingClientRect();
+            const vh = window.innerHeight;
+            if (r.height > vh - EDGE * 2) {
+                scrollPage(r.top - EDGE, fast);                  // عنصر طويل: نظهر بدايته
+            } else if (r.top < EDGE || r.bottom > vh - EDGE) {
+                scrollPage((r.top + r.bottom) / 2 - vh / 2, fast); // نوسّطه
+            }
+        }
+
+        function focusEl(el, fast) {
+            if (!el) return false;
+            el.focus({ preventScroll: true });
+            reveal(el, fast);
+            return true;
+        }
+
+        function focusSidebar() {
+            if (!sidebarOpen()) toggleSidebar();
+            focusEl(activeTabBtn());
+        }
+
+        function enterContent(fast) {
+            const p = activePanel();
+            if (!p) return false;
+            const remembered = lastFocusByPanel[p.id];
+            if (remembered && p.contains(remembered) && visible(remembered)) return focusEl(remembered, fast);
+            const items = contentItems();
+            if (!items.length) return false;
+            // أول عنصر ظاهر في الشاشة، وإلا أول عنصر في القسم
+            const onScreen = items.find(el => { const r = el.getBoundingClientRect(); return r.bottom > EDGE && r.top < window.innerHeight - EDGE; });
+            return focusEl(onScreen || items[0], fast);
+        }
+
+        function scheduleSwitch(btn) {
+            clearTimeout(switchTimer);
+            const id = tabIdOf(btn);
+            if (!id || btn.classList.contains('active')) return;
+            switchTimer = setTimeout(() => switchTab(id, { currentTarget: btn }), 280);
+        }
+
+        function switchNow(btn) {
+            clearTimeout(switchTimer);
+            const id = tabIdOf(btn);
+            if (id && !btn.classList.contains('active')) switchTab(id, { currentTarget: btn });
+        }
+
+        let toastTimer = null;
+        function toast(msg) {
+            let t = document.getElementById('tvToast');
+            if (!t) { t = document.createElement('div'); t.id = 'tvToast'; t.className = 'tv-toast'; document.body.appendChild(t); }
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
+        // ===== خانة البحث: لا تفتح لوحة المفاتيح إلا عند الضغط على «موافق»
+        if (searchInput) {
+            searchInput.readOnly = true;
+            searchInput.setAttribute('inputmode', 'search');
+            searchInput.addEventListener('blur', () => stopEditing(false));
+        }
+        function startEditing() {
+            searchInput.blur();                            // قبل تفعيل الكتابة حتى لا يلغيها حدث blur
+            editing = true;
+            searchInput.readOnly = false;
+            searchInput.classList.add('editing');
+            searchInput.focus({ preventScroll: true });   // إعادة التركيز تظهر لوحة المفاتيح
+            searchInput.click();
+            const len = searchInput.value.length;
+            try { searchInput.setSelectionRange(len, len); } catch (_) {}
+        }
+        function stopEditing(keepFocus) {
+            if (!searchInput || !editing) return;
+            editing = false;
+            searchInput.readOnly = true;
+            searchInput.classList.remove('editing');
+            if (keepFocus) { searchInput.blur(); searchInput.focus({ preventScroll: true }); }
+        }
+
+        // ===== زر الوسائط: آخر زر تشغيل استُخدم
+        const isPlayBtn = el => !!el && (/^tel-play-btn-/.test(el.id) || ['radio-play-btn', 'quran-btn', 'sunnah-btn'].includes(el.id));
+        document.addEventListener('click', e => {
+            const btn = e.target.closest && e.target.closest('button');
+            if (isPlayBtn(btn)) lastMediaBtn = btn;
+        }, true);
+
+        function mediaToggle() {
+            const f = document.activeElement;
+            const card = f && f.closest && f.closest('.telawat-post-card, .box-card');
+            const local = card && card.querySelector('[id^="tel-play-btn-"], #radio-play-btn, #quran-btn, #sunnah-btn');
+            const btn = isPlayBtn(f) ? f : (lastMediaBtn && document.contains(lastMediaBtn) ? lastMediaBtn : local);
+            if (btn) btn.click();
+        }
+        function mediaSkip(sec) {
+            const btn = lastMediaBtn && document.contains(lastMediaBtn) ? lastMediaBtn : null;
+            if (btn && /^tel-play-btn-/.test(btn.id)) skipTelawat(parseInt(btn.id.replace('tel-play-btn-', ''), 10), sec);
+        }
+
+        // ===== زر الرجوع (يستدعيه تطبيق التلفزيون، ويعمل أيضًا مع Escape في المتصفح)
+        window.numberedTvBack = function () {
+            const el = document.activeElement;
+            if (editing) { stopEditing(true); return 'handled'; }
+            if (!inSidebar(el) && el !== menuBtn) { focusSidebar(); return 'handled'; }
+            const first = sidebar.querySelector('.tab-btn');
+            if (first && !first.classList.contains('active')) {
+                switchNow(first);
+                focusEl(first);
+                return 'handled';
+            }
+            if (Date.now() < exitArmedUntil) return 'exit';
+            exitArmedUntil = Date.now() + 2000;
+            toast('اضغط رجوع مرة أخرى للخروج');
+            return 'handled';
+        };
+
+        const DIRS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+        document.addEventListener('keydown', e => {
+            const key = e.key;
+            const fast = e.repeat;
+
+            // أزرار الوسائط في الريموت
+            if (key === 'MediaPlayPause' || key === 'MediaPlay' || key === 'MediaPause') { e.preventDefault(); mediaToggle(); return; }
+            if (key === 'MediaFastForward' || key === 'MediaTrackNext') { e.preventDefault(); mediaSkip(10); return; }
+            if (key === 'MediaRewind' || key === 'MediaTrackPrevious') { e.preventDefault(); mediaSkip(-10); return; }
+
+            if (key === 'Escape' || key === 'GoBack' || key === 'BrowserBack') {
+                e.preventDefault();
+                window.numberedTvBack();
+                return;
+            }
+
+            const el = document.activeElement;
+
+            // أثناء الكتابة في البحث: يمين/يسار للنص، أعلى/أسفل/موافق للخروج من الكتابة
+            if (editing && el === searchInput) {
+                if (key === 'Enter') { e.preventDefault(); stopEditing(true); return; }
+                if (key === 'ArrowLeft' || key === 'ArrowRight') return;
+                if (key === 'ArrowUp' || key === 'ArrowDown') stopEditing(false);
+                else return;
+            }
+
+            if (key === 'Enter' || key === ' ') {
+                if (el === searchInput) { e.preventDefault(); startEditing(); return; }
+                if (inSidebar(el) && el.classList.contains('tab-btn')) {
+                    e.preventDefault();
+                    switchNow(el);
+                    if (!enterContent()) focusEl(el);
+                    return;
+                }
+                return; // باقي الأزرار تنفّذ ضغطتها الطبيعية
+            }
+
+            const dir = DIRS[key];
+            if (!dir) return;
+            e.preventDefault();
+
+            // لا يوجد تركيز (مثلًا بعد تحديث المحتوى): نبدأ من المحتوى أو القائمة
+            if (!el || el === document.body || !visible(el)) {
+                if (!enterContent(fast)) focusSidebar();
+                return;
+            }
+
+            // القائمة الجانبية وزر القائمة
+            if (inSidebar(el) || el === menuBtn) {
+                if (dir === 'left') { if (!enterContent(fast)) focusEl(el); return; }
+                if (dir === 'right') return;
+                const next = pick(el, dir, sidebarItems());
+                if (next) {
+                    focusEl(next, fast);
+                    if (next.classList.contains('tab-btn')) scheduleSwitch(next);
+                } else if (dir === 'down' && el === menuBtn) {
+                    enterContent(fast);
+                }
+                return;
+            }
+
+            // المحتوى
+            const vh = window.innerHeight;
+            const a = el.getBoundingClientRect();
+            const step = Math.round(vh * 0.55);
+
+            // عنصر طويل لم يظهر كاملًا بعد: نكمل تمريره أولًا
+            if (dir === 'down' && a.bottom > vh - EDGE / 2) { scrollPage(step, fast); return; }
+            if (dir === 'up' && a.top < EDGE / 2) { scrollPage(-step, fast); return; }
+
+            const next = pick(el, dir, contentItems());
+            if (next) {
+                const b = next.getBoundingClientRect();
+                // العنصر التالي بعيد خلف نص طويل: نمرر تدريجيًا بدل القفز فوق النص
+                if (dir === 'down' && b.top > vh && b.top - a.bottom > vh * 0.6) { scrollPage(step, fast); return; }
+                if (dir === 'up' && b.bottom < 0 && a.top - b.bottom > vh * 0.6) { scrollPage(-step, fast); return; }
+                focusEl(next, fast);
+                return;
+            }
+            if (dir === 'right') { focusSidebar(); return; }
+            if (dir === 'down') scrollPage(step, fast);
+            if (dir === 'up') {
+                if (window.scrollY > 2) scrollPage(-step, fast);
+                else focusSidebar();
+            }
+        }, true);
+
+        // حفظ آخر عنصر في كل قسم للرجوع إليه
+        document.addEventListener('focusin', e => {
+            const p = activePanel();
+            if (p && p.contains(e.target)) lastFocusByPanel[p.id] = e.target;
+        });
+
+        // إغلاق القائمة والتركيز داخلها: ننقل التركيز للمحتوى
+        const originalToggle = window.toggleSidebar;
+        window.toggleSidebar = function () {
+            originalToggle();
+            if (!sidebarOpen() && inSidebar(document.activeElement)) enterContent();
+        };
+
+        // التركيز الأول عند فتح التطبيق
+        function initialFocus() {
+            const el = document.activeElement;
+            if (!el || el === document.body) focusEl(activeTabBtn());
+        }
+        window.addEventListener('load', () => setTimeout(initialFocus, 900));
+        document.addEventListener('DOMContentLoaded', initialFocus);
+        window.addEventListener('focus', () => setTimeout(initialFocus, 50));
+    })();
     </script>
 </body>
 </html>
