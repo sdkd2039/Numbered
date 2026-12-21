@@ -1692,6 +1692,16 @@ function renderPulse() {
             .replace(/'/g, '&#039;');
     }
 
+    // روابط مباشرة للأقسام: ‎#remaining و#dhikr و#telawat و#pulse و#live (يستخدمها رمز QR في تطبيق التلفزيون)
+    function openSectionFromHash() {
+        const section = window.location.hash.slice(1);
+        if (['telawat', 'remaining', 'dhikr', 'pulse', 'live'].includes(section)) {
+            switchTab(section, null);
+        }
+    }
+    window.addEventListener('DOMContentLoaded', openSectionFromHash);
+    window.addEventListener('hashchange', openSectionFromHash);
+
     function checkAndScrollToPost() {
         const hash = window.location.hash;
         if (hash) {
