@@ -1074,6 +1074,12 @@
         'saudiqurantv':  { id: 'quran-video',  channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' },
         'saudisunnahtv': { id: 'sunnah-video', channel: 'UCROKYPep-UuODNwyipe6JMw', video: '' }
     };
+    function setChannelTitle(id, name) {
+        const frame = document.getElementById(id);
+        const title = frame && frame.closest('.box-card') && frame.closest('.box-card').querySelector('.box-title');
+        if (title && name) title.textContent = name;
+    }
+
     function setChannelLogo(id, src) {
         if (!src) return;
         const frame = document.getElementById(id);
@@ -1101,7 +1107,7 @@
                 const rows = (j.table && j.table.rows) || [];
                 const val = function (r, i) { return r.c && r.c[i] && r.c[i].v != null ? String(r.c[i].v).trim() : ''; };
                 const radios = [];
-                const yt = {};
+                const visuals = [];
                 rows.forEach(function (r) {
                     const type = val(r, 0), name = val(r, 1), link = val(r, 2), logo = val(r, 3);
                     if (!link) return;
@@ -1109,8 +1115,9 @@
                         if (/\.m3u8/i.test(link)) radios.push({ name: name || 'راديو', url: link, logo: logo });
                     } else if (type === 'مرئي') {
                         const m = link.match(/@([A-Za-z0-9_.-]+)/);
-                        const cfg = m && YT_BY_HANDLE[m[1].toLowerCase()];
-                        if (cfg && !yt[cfg.id]) yt[cfg.id] = Object.assign({ logo: logo }, cfg);
+                        const chanId = (link.match(/\/channel\/(UC[\w-]{22})/) || [])[1] || '';
+                        const known = m ? YT_BY_HANDLE[m[1].toLowerCase()] : null;
+                        visuals.push({ name: name, logo: logo, handle: m ? m[1] : '', channel: chanId || (known ? known.channel : '') });
                     }
                 });
                 if (radios.length) {
@@ -1118,9 +1125,12 @@
                     radios.forEach(function (x) { radioStations.push(x); });
                     currentRadioIndex = 0;
                 }
-                Object.keys(yt).forEach(function (id) {
-                    if (YT_LIVE_CHANNELS[id]) YT_LIVE_CHANNELS[id] = { channel: yt[id].channel, video: yt[id].video || '' };
-                    setChannelLogo(id, yt[id].logo);
+                ['quran-video', 'sunnah-video'].forEach(function (id, i) {
+                    const v = visuals[i];
+                    if (!v) return;
+                    YT_LIVE_CHANNELS[id] = { channel: v.channel, video: '', handle: v.handle };
+                    setChannelLogo(id, v.logo);
+                    setChannelTitle(id, v.name);
                 });
             })
             .catch(function () { /* تبقى القائمة المدمجة */ })
@@ -1177,7 +1187,7 @@
     };
     // اختياري: رابط Google Apps Script يرجّع رقم البث الحالي لكل قناة (انظر ملف live-resolver.gs)
     // إذا تركته فاضي، يُستخدم رقم الفيديو أعلاه، وإذا انتهى ينتقل تلقائيًا لرابط القناة.
-    const LIVE_RESOLVER_URL = '';
+    const LIVE_RESOLVER_URL = '';   // ضع رابط نشر live-resolver.gs هنا (انظر الملف)
 
     const ytState = {};
     const ytMode = {};
@@ -1196,11 +1206,15 @@
 
     async function resolveLiveVideo(cfg) {
         if (!LIVE_RESOLVER_URL) return;
+        const q = cfg.handle ? 'handle=' + encodeURIComponent('@' + cfg.handle) : 'channel=' + encodeURIComponent(cfg.channel || '');
         try {
-            const r = await fetch(LIVE_RESOLVER_URL + '?channel=' + encodeURIComponent(cfg.channel), { cache: 'no-store' });
+            const r = await fetch(LIVE_RESOLVER_URL + '?' + q, { cache: 'no-store' });
             const j = await r.json();
-            if (j && /^[\w-]{11}$/.test(j.videoId || '')) cfg.video = j.videoId;
-        } catch (err) { /* نكمل بالرقم الموجود */ }
+            if (j && 'live' in j) {
+                cfg.video = /^[\w-]{11}$/.test(j.videoId || '') ? j.videoId : '';   // لا بث الآن = بث القناة مباشرة
+                if (!cfg.channel && j.channelId) cfg.channel = j.channelId;
+            }
+        } catch (err) { /* نكمل بالإعداد الحالي */ }
     }
 
     async function loadYtLive(id, autoplay, forceChannel) {
