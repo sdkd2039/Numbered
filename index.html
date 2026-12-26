@@ -47,14 +47,16 @@
     <link rel="preconnect" href="https://file.garden">
     <link rel="preconnect" href="https://docs.google.com">
     <link rel="preload" href="fonts/TheYearofHandicrafts-Bold.woff" as="font" type="font/woff" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=optional" rel="stylesheet"></noscript>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     
     <!-- مكتبة HLS لتشغيل البثوث المباشرة على جميع المتصفحات -->
     <!-- مكتبة تحويل العناصر إلى صور للالتقاط والمشاركة -->
 
     <style>
+        /* CLS: حجز عرض الأيقونات قبل وصول خط Font Awesome حتى لا تنزاح الأزرار */
+        .fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab { display: inline-block; min-width: 1.1em; text-align: center; }
         @font-face {
             font-family: 'TheYearofHandicrafts';
             src: url('fonts/TheYearofHandicrafts-Bold.woff') format('woff');
@@ -1796,7 +1798,8 @@ function linkifyText(text) {
         if (!fullUrl.startsWith('http://') && !fullUrl.startsWith('https://')) {
             fullUrl = 'http://' + fullUrl;
         }
-        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${url}</a>`;
+        const host = url.replace(/^(https?:\/\/|www\.)/, '').split(/[\/?#]/)[0];
+        return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="فتح الرابط ${host}">فتح الرابط (${host})</a>`;
     });
 }
 
