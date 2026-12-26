@@ -1207,7 +1207,17 @@
     }, 10 * 60 * 1000);
 
     function initYtLive() {
-        Object.keys(YT_LIVE_CHANNELS).forEach(function (id) { loadYtLive(id, YT_AUTOPLAY); });
+        const ids = Object.keys(YT_LIVE_CHANNELS);
+        if (!('IntersectionObserver' in window)) {
+            ids.forEach(function (id) { loadYtLive(id, YT_AUTOPLAY); });
+            return;
+        }
+        const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { io.unobserve(en.target); loadYtLive(en.target.id, YT_AUTOPLAY); }
+            });
+        }, { rootMargin: '200px' });
+        ids.forEach(function (id) { const el = document.getElementById(id); if (el) io.observe(el); });
     }
 
     function initLiveAudio() {
@@ -1225,7 +1235,12 @@
         if (titleEl) titleEl.innerText = station.name;
         if (logoEl) logoEl.src = station.logo;
 
-        if (audio && typeof Hls !== 'undefined' && Hls.isSupported()) {
+        if (!autoPlay && audio) {
+            // لا نحمّل البث قبل الضغط على التشغيل (توفير تحميل عند فتح الصفحة)
+            window.radioDeferred = true;
+            if (window.currentHlsRadio) { window.currentHlsRadio.destroy(); window.currentHlsRadio = null; }
+        } else if (audio && typeof Hls !== 'undefined' && Hls.isSupported()) {
+            window.radioDeferred = false;
             if (window.currentHlsRadio) {
                 window.currentHlsRadio.destroy();
             }
@@ -1233,6 +1248,7 @@
             window.currentHlsRadio.loadSource(station.url);
             window.currentHlsRadio.attachMedia(audio);
         } else if (audio && audio.canPlayType("application/vnd.apple.mpegurl")) {
+            window.radioDeferred = false;
             audio.src = station.url;
         }
 
@@ -1261,6 +1277,7 @@
         const icon = document.getElementById('icon-live');
         if (!audio || !icon) return;
         if (audio.paused) { 
+            if (window.radioDeferred) { loadCurrentRadioStation(true); return; }
             audio.play().catch(e => console.log(e)); 
             icon.className = 'fa-solid fa-pause'; 
         } else { 
