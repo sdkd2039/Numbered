@@ -49,7 +49,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     
     <!-- مكتبة HLS لتشغيل البثوث المباشرة على جميع المتصفحات -->
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@1" defer></script>
     <!-- مكتبة تحويل العناصر إلى صور للالتقاط والمشاركة -->
 
     <style>
@@ -805,7 +804,16 @@
         .x-link:active { transform: scale(0.95); }
     </style>
 
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var os = document.createElement('script');
+      os.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      os.defer = true;
+      document.head.appendChild(os);
+    }, 3000);
+  });
+</script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -1226,6 +1234,17 @@
         initYtLive();
     }
 
+    function ensureHls(cb) {
+        if (typeof Hls !== 'undefined') return cb();
+        if (window._hlsLoading) { window._hlsLoading.push(cb); return; }
+        window._hlsLoading = [cb];
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1';
+        const done = function () { const q = window._hlsLoading || []; window._hlsLoading = null; q.forEach(function (f) { f(); }); };
+        s.onload = done; s.onerror = done;
+        document.head.appendChild(s);
+    }
+
     function loadCurrentRadioStation(autoPlay = true) {
         const audio = document.getElementById("live-audio");
         const titleEl = document.getElementById("radio-title");
@@ -1235,6 +1254,11 @@
         if (titleEl) titleEl.innerText = station.name;
         if (logoEl) logoEl.src = station.logo;
 
+        if (autoPlay && audio && typeof Hls === 'undefined' && !window._hlsTried && !audio.canPlayType("application/vnd.apple.mpegurl")) {
+            window._hlsTried = true;
+            ensureHls(function () { loadCurrentRadioStation(autoPlay); });
+            return;
+        }
         if (!autoPlay && audio) {
             // لا نحمّل البث قبل الضغط على التشغيل (توفير تحميل عند فتح الصفحة)
             window.radioDeferred = true;
