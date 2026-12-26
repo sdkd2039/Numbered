@@ -47,7 +47,8 @@
     <link rel="preconnect" href="https://file.garden">
     <link rel="preconnect" href="https://docs.google.com">
     <link rel="preload" href="fonts/TheYearofHandicrafts-Bold.woff" as="font" type="font/woff" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     
     <!-- مكتبة HLS لتشغيل البثوث المباشرة على جميع المتصفحات -->
@@ -804,6 +805,15 @@
             border-color: rgba(255, 255, 255, 0.2);
         }
         .x-link:active { transform: scale(0.95); }
+    
+        /* تقليل كلفة طبقات الزجاج على الشاشات الكبيرة دون تغيير مظهر الجوال */
+        @media (min-width: 768px) {
+            .tabs-container, .box-card, .search-input, .sub-tab-btn,
+            .dhikr-card, .countdown-item, .time-box, .pulse-post-card {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+        }
     </style>
 
 <script>
