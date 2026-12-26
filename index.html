@@ -1002,7 +1002,7 @@
                 <button onclick="prevRadioStation()" aria-label="الإذاعة السابقة" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-color); color: var(--accent-gold); width: 45px; height: 45px; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-chevron-right"></i></button>
 
                 <div class="radio-info-area" style="display: flex; align-items: center; gap: 15px; flex-grow: 1; justify-content: flex-start; padding-right: 15px;">
-                    <img id="radio-logo" src="" style="width: 50px; height: 50px; object-fit: contain;" alt="شعار الإذاعة">
+                    <img id="radio-logo" src="" width="50" height="50" style="width: 50px; height: 50px; object-fit: contain;" alt="شعار الإذاعة">
                     <div style="text-align: right;">
                         <div id="radio-title" style="font-weight: 800; color: #fff; font-size: 1.15rem;">إذاعة القرآن الكريم</div>
                         <div style="color: var(--live-red); font-weight: bold; font-size: 0.85rem; margin-top: 2px;">🔴 مباشر</div>
@@ -1801,7 +1801,7 @@ function renderPulse() {
             <div class="pulse-post-card" id="${postId}">
                 <div class="pulse-post-title">${escapeHTML(post.title)}</div>
                 <div class="pulse-post-text">${linkifyText(post.text)}</div>
-                ${post.image ? `<img src="${escapeHTML(post.image)}" class="pulse-post-image" alt="صورة المنشور" onclick="openImageLightbox('${escapeHTML(post.image)}')">` : ''}
+                ${post.image ? `<img src="${escapeHTML(post.image)}" width="640" height="360" class="pulse-post-image" alt="صورة المنشور" onclick="openImageLightbox('${escapeHTML(post.image)}')">` : ''}
                 <button class="pulse-share-btn" onclick="openPulseShareModal(${pulseData.length - index})">
                     <i class="fa-solid fa-share-nodes"></i> مشاركة المنشور
                 </button>
