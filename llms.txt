@@ -11,6 +11,8 @@
 ## صفحات ووثائق الموقع
 - [الصفحة الرئيسية](https://numbered.casacam.net/) — نقطة الدخول إلى أقسام الموقع.
 - [سياسة الخصوصية](https://numbered.casacam.net/Privacy-Policy.html) — سياسة الخصوصية المنشورة.
+- [تهاني المناسبات](https://numbered.casacam.net/Wishes.html) — إنشاء بطاقات التهنئة.
+- [تحميل التطبيق](https://numbered.casacam.net/download1.html) — صفحة معلومات وتنزيل التطبيق.
 - [خريطة الموقع](https://numbered.casacam.net/sitemap.xml) — عناوين الصفحات المعلنة لمحركات البحث.
 - [تعليمات الزحف](https://numbered.casacam.net/robots.txt) — قواعد الزحف ورابط خريطة الموقع.
 - [ملف التطبيق](https://numbered.casacam.net/manifest.json) — بيانات تطبيق الويب التقدمي.
