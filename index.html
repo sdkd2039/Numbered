@@ -49,6 +49,7 @@
     <link rel="preload" href="fonts/TheYearofHandicrafts-Bold.woff" as="font" type="font/woff" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" href="fonts/TheYearofHandicrafts-Bold.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     
     <!-- مكتبة HLS لتشغيل البثوث المباشرة على جميع المتصفحات -->
@@ -846,7 +847,7 @@
 <body oncontextmenu="return false;">
 
 <header>
-    <img width="512" height="512" id="active-tab-logo" src="img/telawat.webp" class="main-logo" alt="القسم الحالي">
+    <img width="512" height="512" id="active-tab-logo" src="img/telawat.webp" class="main-logo" alt="القسم الحالي" fetchpriority="high" decoding="async">
 </header>
     
 <div class="tabs-wrapper">
