@@ -1681,7 +1681,7 @@
             <div class="box-card" style="margin-bottom: 20px; padding: 15px; border: 1px solid var(--border-color); border-radius: 14px; background: rgba(26, 26, 26, 0.6);">
                 <h3 class="search-title" style="font-size: 1.2rem; font-weight: 900; color: #fff;">${item.title}</h3>
                 <div class="search-reader" style="color: #aaa; margin-bottom: 10px;">${item.reader}</div>
-                <video controls controlsList="nodownload" style="width: 100%; border-radius: 8px;">
+                <video controls preload="none" controlsList="nodownload" style="width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px;">
                     <source src="${item.downloadUrl}" type="video/mp4">
                 </video>
                 <button class="sub-tab-btn" style="margin-top: 10px; width: 100%; background: var(--accent-gold); color: #000; border-color: var(--accent-gold);" onclick="downloadAudio(this)" data-url="${item.downloadUrl}" data-title="${item.title}">
