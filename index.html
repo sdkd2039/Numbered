@@ -1064,6 +1064,53 @@
     let activeShareUrl = '';
 
     // إعدادات محطات الراديو (إذاعة القرآن الكريم وإذاعة نداء الإسلام)
+    // ===== البث المباشر من Google Sheet (ورقة "بث مباشر") =====
+    // الأعمدة: A النوع (إذاعة/مرئي) | B الاسم | C الرابط | D الشعار
+    // إذا تعذّرت القراءة تبقى القائمة المدمجة أدناه كما هي.
+    const LIVE_SHEET_ID = '1BN23aKIJllQ_qKqilgbeugD2qOlf8exUPa4oftKVZrQ';
+    const LIVE_SHEET_TAB = 'بث مباشر';
+    // قنوات يوتيوب المعروفة: المعرّف = مقاطع الـ iframe، والمفتاح = اسم المستخدم في الرابط
+    const YT_BY_HANDLE = {
+        'saudiqurantv':  { id: 'quran-video',  channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' },
+        'saudisunnahtv': { id: 'sunnah-video', channel: 'UCROKYPep-UuODNwyipe6JMw', video: 'N49rpEA5DiQ' }
+    };
+    function loadLiveSheet() {
+        const url = 'https://docs.google.com/spreadsheets/d/' + LIVE_SHEET_ID +
+                    '/gviz/tq?tqx=out:json&headers=0&sheet=' + encodeURIComponent(LIVE_SHEET_TAB);
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+        return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+            .then(function (r) { return r.text(); })
+            .then(function (t) {
+                const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+                const rows = (j.table && j.table.rows) || [];
+                const val = function (r, i) { return r.c && r.c[i] && r.c[i].v != null ? String(r.c[i].v).trim() : ''; };
+                const radios = [];
+                const yt = {};
+                rows.forEach(function (r) {
+                    const type = val(r, 0), name = val(r, 1), link = val(r, 2), logo = val(r, 3);
+                    if (!link) return;
+                    if (type === 'إذاعة') {
+                        if (/\.m3u8/i.test(link)) radios.push({ name: name || 'راديو', url: link, logo: logo });
+                    } else if (type === 'مرئي') {
+                        const m = link.match(/@([A-Za-z0-9_.-]+)/);
+                        const cfg = m && YT_BY_HANDLE[m[1].toLowerCase()];
+                        if (cfg && !yt[cfg.id]) yt[cfg.id] = cfg;
+                    }
+                });
+                if (radios.length) {
+                    radioStations.length = 0;
+                    radios.forEach(function (x) { radioStations.push(x); });
+                    currentRadioIndex = 0;
+                }
+                Object.keys(yt).forEach(function (id) {
+                    if (YT_LIVE_CHANNELS[id]) YT_LIVE_CHANNELS[id] = { channel: yt[id].channel, video: yt[id].video };
+                });
+            })
+            .catch(function () { /* تبقى القائمة المدمجة */ })
+            .then(function () { clearTimeout(timer); });
+    }
+
     const radioStations = [
         {
             name: "إذاعة القرآن الكريم",
@@ -1865,7 +1912,7 @@ function renderPulse() {
             localStorage.setItem('lastDate', today);
         }
 
-        initLiveAudio();
+        loadLiveSheet().then(initLiveAudio);
         fetchAllData();
         fetchPulseData();
         
