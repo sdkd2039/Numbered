@@ -1072,8 +1072,23 @@
     // قنوات يوتيوب المعروفة: المعرّف = مقاطع الـ iframe، والمفتاح = اسم المستخدم في الرابط
     const YT_BY_HANDLE = {
         'saudiqurantv':  { id: 'quran-video',  channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' },
-        'saudisunnahtv': { id: 'sunnah-video', channel: 'UCROKYPep-UuODNwyipe6JMw', video: 'N49rpEA5DiQ' }
+        'saudisunnahtv': { id: 'sunnah-video', channel: 'UCROKYPep-UuODNwyipe6JMw', video: '' }
     };
+    function setChannelLogo(id, src) {
+        if (!src) return;
+        const frame = document.getElementById(id);
+        const card = frame && frame.closest('.box-card');
+        const icon = card && card.querySelector('.box-header i');
+        if (!icon) return;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.width = 28; img.height = 28;
+        img.style.cssText = 'width:28px;height:28px;object-fit:contain;border-radius:6px';
+        img.onerror = function () { img.replaceWith(icon); };
+        img.src = src;
+        icon.replaceWith(img);
+    }
+
     function loadLiveSheet() {
         const url = 'https://docs.google.com/spreadsheets/d/' + LIVE_SHEET_ID +
                     '/gviz/tq?tqx=out:json&headers=0&sheet=' + encodeURIComponent(LIVE_SHEET_TAB);
@@ -1095,7 +1110,7 @@
                     } else if (type === 'مرئي') {
                         const m = link.match(/@([A-Za-z0-9_.-]+)/);
                         const cfg = m && YT_BY_HANDLE[m[1].toLowerCase()];
-                        if (cfg && !yt[cfg.id]) yt[cfg.id] = cfg;
+                        if (cfg && !yt[cfg.id]) yt[cfg.id] = Object.assign({ logo: logo }, cfg);
                     }
                 });
                 if (radios.length) {
@@ -1104,7 +1119,8 @@
                     currentRadioIndex = 0;
                 }
                 Object.keys(yt).forEach(function (id) {
-                    if (YT_LIVE_CHANNELS[id]) YT_LIVE_CHANNELS[id] = { channel: yt[id].channel, video: yt[id].video };
+                    if (YT_LIVE_CHANNELS[id]) YT_LIVE_CHANNELS[id] = { channel: yt[id].channel, video: yt[id].video || '' };
+                    setChannelLogo(id, yt[id].logo);
                 });
             })
             .catch(function () { /* تبقى القائمة المدمجة */ })
@@ -1157,7 +1173,7 @@
     // إذا انتهى البث أو تعطّل، يُعاد تحميل المشغّل تلقائيًا ليلتقط البث الجديد.
     const YT_LIVE_CHANNELS = {
         'quran-video':  { channel: 'UCos52azQNBgW63_9uDJoPDA', video: 'IsJTAdC3-Jw' }, // @SaudiQuranTv
-        'sunnah-video': { channel: 'UCROKYPep-UuODNwyipe6JMw', video: 'N49rpEA5DiQ' }  // @SaudiSunnahTv
+        'sunnah-video': { channel: 'UCROKYPep-UuODNwyipe6JMw', video: '' }  // @SaudiSunnahTv (بث القناة الحالي، بدون فيديو ثابت)
     };
     // اختياري: رابط Google Apps Script يرجّع رقم البث الحالي لكل قناة (انظر ملف live-resolver.gs)
     // إذا تركته فاضي، يُستخدم رقم الفيديو أعلاه، وإذا انتهى ينتقل تلقائيًا لرابط القناة.
