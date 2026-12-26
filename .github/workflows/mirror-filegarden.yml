@@ -1,0 +1,31 @@
+name: نسخ ملفات معدودات من file.garden
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-filegarden
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: نسخ الملفات واستبدال الروابط
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/mirror_filegarden.py
+      - name: حفظ التغييرات
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "نقل ملفات معدودات من file.garden إلى إصدار GitHub"
+            git push
+          fi
