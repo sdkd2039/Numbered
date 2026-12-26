@@ -1,0 +1,31 @@
+name: نسخ فيديوهات التلاوات من file.garden
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-videos
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: نسخ الفيديوهات
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/mirror_videos.py
+      - name: حفظ الخريطة
+        run: |
+          if [ -n "$(git status --porcelain tools)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add tools
+            git commit -m "تحديث خريطة فيديوهات التلاوات"
+            git push
+          fi
