@@ -44,7 +44,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://file.garden">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://docs.google.com">
     <link rel="preload" href="fonts/TheYearofHandicrafts-Bold.woff" as="font" type="font/woff" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
@@ -194,6 +194,9 @@
 
         .panel-content { width: 100%; max-width: 650px; display: none; }
         .panel-content.active { display: block; }
+        /* حجز مساحة لقائمة التلاوات قبل تحميل البيانات حتى لا ينزاح المحتوى أسفلها (CLS) */
+        #telawat-list { min-height: 70vh; }
+        main#main { width: 100%; display: flex; flex-direction: column; align-items: center; }
 
         .box-card { 
             background: var(--card-bg); 
@@ -852,25 +855,26 @@
 <body oncontextmenu="return false;">
 
 <header>
-    <img width="512" height="512" id="active-tab-logo" src="img/telawat.webp" class="main-logo" alt="القسم الحالي" fetchpriority="high" decoding="async">
+    <img width="150" height="150" id="active-tab-logo" src="img/telawat.webp" class="main-logo" alt="القسم الحالي" fetchpriority="high" decoding="async">
 </header>
     
+<main id="main">
 <div class="tabs-wrapper">
     <div class="tabs-container">
         <button class="tab-btn active" onclick="switchTab('telawat', event)">
-            <img width="512" height="512" src="img/telawat.webp" alt="تلاوات">
+            <img width="24" height="24" src="img/telawat.webp" alt="تلاوات">
             <span>تـلاوات</span>
         </button>
         <button class="tab-btn" onclick="switchTab('remaining', event)">
-            <img width="512" height="512" src="img/residual.webp" alt="المتبقي">
+            <img width="24" height="24" src="img/residual.webp" alt="المتبقي">
             <span>الـمتبقي</span>
         </button>
         <button class="tab-btn" onclick="switchTab('dhikr', event)">
-            <img width="512" height="512" src="img/Dhikr.webp" alt="الذكر">
+            <img width="24" height="24" src="img/Dhikr.webp" alt="الذكر">
             <span>الـذكر</span>
         </button>
         <button class="tab-btn" onclick="switchTab('pulse', event)">
-            <img width="512" height="512" src="img/throb_equipment.webp" alt="نبض العدة">
+            <img width="24" height="24" src="img/throb_equipment.webp" alt="نبض العدة">
             <span>نبض العدة</span>
         </button>
         <button class="tab-btn" onclick="switchTab('live', event)">
@@ -1982,6 +1986,8 @@ function renderPulse() {
 </script>
 
 
+
+</main>
 
 <footer class="site-footer">
     <a href="https://x.com/Num1bered" target="_blank" rel="noopener noreferrer" class="x-link" title="منصة X">
