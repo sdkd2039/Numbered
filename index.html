@@ -823,6 +823,13 @@
   });
 </script>
     <script src="/numbered-config.js"></script>
+<style id="cls-stability">
+<!-- CLS stability overrides -->
+/* CLS stability: reserve the post-image box before the image downloads. */
+.pulse-post-image{display:block;width:100%;aspect-ratio:16/9;height:auto;max-height:350px;object-fit:cover;}
+#panel-live .live-stream-container{aspect-ratio:16/9;height:auto;padding-bottom:0;}
+#panel-live .live-video-player{position:absolute;inset:0;width:100%;height:100%;}
+</style>
 </head>
 <body oncontextmenu="return false;">
 
