@@ -522,10 +522,7 @@
         /* الحجم الأساسي للصورة: مربع ثابت 4:5 يُحجز قبل تحميلها فلا تنزاح الصفحة (CLS) */
         .pulse-media { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 520px; margin: 10px 0; border-radius: 14px; overflow: hidden; background: #0b1a3a; }
         .pulse-media > img.pulse-post-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; object-fit: cover; }
-        .pulse-media.is-zoomed { aspect-ratio: auto; max-height: none; background: transparent; }
-        .pulse-media.is-zoomed > img.pulse-post-image { position: relative; height: auto; object-fit: contain; }
-        .pulse-zoom-btn { position: absolute; bottom: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.6); color: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; }
-        .pulse-zoom-btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+        .pulse-media > img.pulse-post-image { -webkit-touch-callout: none; cursor: zoom-in; }
         .pulse-post-image {
             width: 100%;
             max-height: 350px;
@@ -1820,7 +1817,7 @@ function renderPulse() {
             <div class="pulse-post-card" id="${postId}">
                 <div class="pulse-post-title">${escapeHTML(post.title)}</div>
                 <div class="pulse-post-text">${linkifyText(post.text)}</div>
-                ${post.image ? `<div class="pulse-media${pulseZoomed.has(post.image) ? ' is-zoomed' : ''}" data-src="${escapeHTML(post.image)}"><img src="${escapeHTML(post.image)}" width="800" height="1000" class="pulse-post-image" alt="صورة المنشور" loading="lazy" decoding="async" onclick="openImageLightbox('${escapeHTML(post.image)}')"><button type="button" class="pulse-zoom-btn" aria-expanded="${pulseZoomed.has(post.image)}" onclick="togglePulseZoom(this)"><i class="fa-solid ${pulseZoomed.has(post.image) ? 'fa-magnifying-glass-minus' : 'fa-magnifying-glass-plus'}"></i> <span>${pulseZoomed.has(post.image) ? 'تصغير' : 'تكبير'}</span></button></div>` : ''}
+                ${post.image ? `<div class="pulse-media"><img src="${escapeHTML(post.image)}" width="800" height="1000" class="pulse-post-image" alt="صورة المنشور" loading="lazy" decoding="async" onclick="openImageLightbox('${escapeHTML(post.image)}')"></div>` : ''}
                 <button class="pulse-share-btn" onclick="openPulseShareModal(${pulseData.length - index})">
                     <i class="fa-solid fa-share-nodes"></i> مشاركة المنشور
                 </button>
@@ -1830,22 +1827,6 @@ function renderPulse() {
 }
 
     // تكبير الصورة وتصغيرها: الحجم الأساسي ثابت لتفادي انزياح الصفحة، والزر يعرض الصورة كاملةً عند الحاجة
-    // حالة التكبير تُحفظ بمفتاح الصورة، فلا تُلغى عند إعادة رسم القسم بعد جلب البيانات
-    const pulseZoomed = new Set();
-    function applyPulseZoom(box, btn, zoomed) {
-        box.classList.toggle('is-zoomed', zoomed);
-        btn.setAttribute('aria-expanded', String(zoomed));
-        btn.querySelector('span').textContent = zoomed ? 'تصغير' : 'تكبير';
-        btn.querySelector('i').className = zoomed ? 'fa-solid fa-magnifying-glass-minus' : 'fa-solid fa-magnifying-glass-plus';
-    }
-    function togglePulseZoom(btn) {
-        const box = btn.closest('.pulse-media');
-        const key = box.dataset.src;
-        const zoomed = !pulseZoomed.has(key);
-        zoomed ? pulseZoomed.add(key) : pulseZoomed.delete(key);
-        applyPulseZoom(box, btn, zoomed);
-    }
-
     function escapeHTML(str) {
         if (!str) return '';
         return String(str)
