@@ -11,5 +11,31 @@
       "sizes": "512x512",
       "type": "image/webp"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "التلاوات",
+      "short_name": "التلاوات",
+      "url": "/#telawat",
+      "icons": [{ "src": "/img/telawat.webp", "sizes": "150x150", "type": "image/webp" }]
+    },
+    {
+      "name": "قسم الذكر",
+      "short_name": "الذكر",
+      "url": "/#dhikr",
+      "icons": [{ "src": "/img/Dhikr.webp", "sizes": "150x150", "type": "image/webp" }]
+    },
+    {
+      "name": "البث المباشر",
+      "short_name": "البث",
+      "url": "/#live",
+      "icons": [{ "src": "/img/numbered.webp", "sizes": "150x150", "type": "image/webp" }]
+    },
+    {
+      "name": "العد التنازلي",
+      "short_name": "العد",
+      "url": "/#remaining",
+      "icons": [{ "src": "/img/residual.webp", "sizes": "150x150", "type": "image/webp" }]
+    }
   ]
 }
