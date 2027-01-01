@@ -1885,8 +1885,7 @@ function linkifyText(text) {
 }
 
 // تكبير صورة منشور نبض العدة في مكانها بحجمها الأصلي (دون قص).
-// الضغط مرة أخرى، أو مرور المدة، أو خروج الصورة من الشاشة، أو الضغط على Escape يعيدها إلى حجمها المدمج.
-const PULSE_EXPAND_MS = 8000;
+// الصورة تبقى مكبّرة (مع زر «ملء الشاشة») إلى أن تُضغط مرة أخرى، أو يُضغط Escape، أو تخرج من الشاشة، أو تُغيَّر القسم.
 let pulseExpandedMedia = null;
 let pulseCollapseTimer = null;
 const pulseMediaObserver = ('IntersectionObserver' in window)
@@ -1919,7 +1918,6 @@ function togglePulseImage(img) {
     img.setAttribute('aria-expanded', 'true');
     pulseExpandedMedia = media;
     if (pulseMediaObserver) pulseMediaObserver.observe(media);
-    pulseCollapseTimer = setTimeout(collapsePulseImage, PULSE_EXPAND_MS);
 }
 
 // زر "ملء الشاشة" يفتح نفس نافذة التكبير (Lightbox) ثم تعود الصورة المدمجة
