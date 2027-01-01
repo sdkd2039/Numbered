@@ -527,7 +527,22 @@
         /* الحجم الأساسي للصورة: مربع ثابت 4:5 يُحجز قبل تحميلها فلا تنزاح الصفحة (CLS) */
         .pulse-media { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 520px; margin: 10px 0; border-radius: 14px; overflow: hidden; background: #0b1a3a; }
         .pulse-media > img.pulse-post-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; object-fit: cover; }
-        .pulse-media > img.pulse-post-image { -webkit-touch-callout: none; cursor: zoom-in; }
+        .pulse-media > img.pulse-post-image { -webkit-touch-callout: none; cursor: zoom-in; pointer-events: auto; }
+        /* الضغط على الصورة يعرضها بحجمها الأصلي في مكانها (انظر togglePulseImage) */
+        .pulse-media.is-expanded { aspect-ratio: auto; max-height: none; height: auto; background: transparent; }
+        .pulse-media.is-expanded > img.pulse-post-image { position: relative; inset: auto; height: auto; max-height: none; object-fit: contain; cursor: zoom-out; animation: slowMotion 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+        .pulse-media-hint {
+            position: absolute; bottom: 10px; left: 10px; pointer-events: none;
+            background: rgba(13, 17, 23, 0.75); color: #f8fafc; font-size: 0.75rem; font-weight: bold;
+            padding: 5px 10px; border-radius: 10px; border: 1px solid var(--border-color);
+        }
+        .pulse-media.is-expanded .pulse-media-hint { display: none; }
+        .pulse-fullscreen-btn {
+            display: none; position: absolute; bottom: 10px; left: 10px; z-index: 2;
+            background: rgba(13, 17, 23, 0.8); color: #f8fafc; font-size: 0.8rem; font-weight: bold;
+            border: 1px solid var(--border-color); border-radius: 10px; padding: 7px 12px; cursor: pointer;
+        }
+        .pulse-media.is-expanded .pulse-fullscreen-btn { display: inline-flex; align-items: center; gap: 6px; }
         .pulse-post-image {
             width: 100%;
             max-height: 350px;
@@ -1807,6 +1822,56 @@ function linkifyText(text) {
     });
 }
 
+// تكبير صورة منشور نبض العدة في مكانها بحجمها الأصلي (دون قص).
+// الضغط مرة أخرى، أو مرور المدة، أو خروج الصورة من الشاشة، أو الضغط على Escape يعيدها إلى حجمها المدمج.
+const PULSE_EXPAND_MS = 8000;
+let pulseExpandedMedia = null;
+let pulseCollapseTimer = null;
+const pulseMediaObserver = ('IntersectionObserver' in window)
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting && entry.target === pulseExpandedMedia) collapsePulseImage();
+        });
+    }, { threshold: 0 })
+    : null;
+
+function collapsePulseImage() {
+    clearTimeout(pulseCollapseTimer);
+    pulseCollapseTimer = null;
+    if (!pulseExpandedMedia) return;
+    const media = pulseExpandedMedia;
+    pulseExpandedMedia = null;
+    media.classList.remove('is-expanded');
+    const img = media.querySelector('img');
+    if (img) img.setAttribute('aria-expanded', 'false');
+    if (pulseMediaObserver) pulseMediaObserver.unobserve(media);
+}
+
+function togglePulseImage(img) {
+    const media = img && img.closest('.pulse-media');
+    if (!media) return;
+    const wasOpen = media === pulseExpandedMedia;
+    collapsePulseImage();
+    if (wasOpen) return;
+    media.classList.add('is-expanded');
+    img.setAttribute('aria-expanded', 'true');
+    pulseExpandedMedia = media;
+    if (pulseMediaObserver) pulseMediaObserver.observe(media);
+    pulseCollapseTimer = setTimeout(collapsePulseImage, PULSE_EXPAND_MS);
+}
+
+// زر "ملء الشاشة" يفتح نفس نافذة التكبير (Lightbox) ثم تعود الصورة المدمجة
+function openPulseFullscreen(btn) {
+    const media = btn.closest('.pulse-media');
+    const img = media && media.querySelector('img');
+    collapsePulseImage();
+    if (img) openImageLightbox(img.getAttribute('src'));
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') collapsePulseImage();
+});
+
 // دالة renderPulse المحدثة
 function renderPulse() {
     const container = document.getElementById('pulse-container');
@@ -1824,7 +1889,7 @@ function renderPulse() {
             <div class="pulse-post-card" id="${postId}">
                 <div class="pulse-post-title">${escapeHTML(post.title)}</div>
                 <div class="pulse-post-text">${linkifyText(post.text)}</div>
-                ${post.image ? `<div class="pulse-media"><img src="${escapeHTML(post.image)}" width="800" height="1000" class="pulse-post-image" alt="صورة المنشور" loading="lazy" decoding="async" onclick="openImageLightbox('${escapeHTML(post.image)}')"></div>` : ''}
+                ${post.image ? `<div class="pulse-media"><img src="${escapeHTML(post.image)}" width="800" height="1000" class="pulse-post-image" alt="صورة المنشور" loading="lazy" decoding="async" role="button" tabindex="0" aria-expanded="false" onclick="togglePulseImage(this)" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); togglePulseImage(this); }"><span class="pulse-media-hint" aria-hidden="true">اضغط لعرض الصورة كاملة</span><button type="button" class="pulse-fullscreen-btn" onclick="openPulseFullscreen(this)"><i class="fa-solid fa-expand"></i> ملء الشاشة</button></div>` : ''}
                 <button class="pulse-share-btn" onclick="openPulseShareModal(${pulseData.length - index})">
                     <i class="fa-solid fa-share-nodes"></i> مشاركة المنشور
                 </button>
