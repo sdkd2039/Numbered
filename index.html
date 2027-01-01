@@ -99,7 +99,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 20px 16px 28px;
         }
 
         #splashScreen {
@@ -524,8 +524,8 @@
             white-space: pre-line;
         }
 
-        /* الحجم الأساسي للصورة: مربع ثابت 4:5 يُحجز قبل تحميلها فلا تنزاح الصفحة (CLS) */
-        .pulse-media { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 520px; margin: 10px 0; border-radius: 14px; overflow: hidden; background: #0b1a3a; }
+        /* الحجم الأساسي للصورة: إطار ثابت 4:3 يُحجز قبل تحميلها فلا تنزاح الصفحة (CLS) */
+        .pulse-media { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 440px; margin: 10px 0; border-radius: 14px; overflow: hidden; background: #0b1a3a; }
         .pulse-media > img.pulse-post-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; object-fit: cover; }
         .pulse-media > img.pulse-post-image { -webkit-touch-callout: none; cursor: zoom-in; pointer-events: auto; }
         /* الضغط على الصورة يعرضها بحجمها الأصلي في مكانها (انظر togglePulseImage) */
@@ -837,6 +837,68 @@
                 -webkit-backdrop-filter: none !important;
                 backdrop-filter: none !important;
             }
+        }
+        /* ================= تحسينات الواجهة: التركيز، مناطق اللمس، الطباعة، الجوال ================= */
+        :focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3px; border-radius: 6px; }
+        .search-input:focus-visible { outline: none; }
+
+        /* أزرار بحجم لمس مريح (44px كحد أدنى) */
+        .sub-tab-btn, .share-btn, .dhikr-share-btn, .pulse-share-btn, .share-modal-close, .x-link { min-height: 44px; }
+        .platform-btn { min-height: 50px; }
+        .share-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border-radius: 12px; }
+        .share-btn:active { transform: scale(0.97); }
+
+        /* تسلسل العناوين */
+        .box-title { font-size: 1.3rem; line-height: 1.4; }
+        .countdown-title { font-size: 1.05rem; font-weight: 800; color: #fff; line-height: 1.6; }
+        .countdown-subtitle { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; line-height: 1.6; }
+
+        /* قائمة التلاوات: البطاقات الداخلية أخف من البطاقة الأم (تتجاوز الأنماط المضمنة) */
+        #telawat-list > .box-card {
+            background: rgba(13, 17, 23, 0.55) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            padding: 16px !important;
+            border-radius: 18px !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+        }
+        #telawat-list > .box-card:last-child { margin-bottom: 0 !important; }
+
+        /* حالة التحميل في الذكر قبل وصول البيانات */
+        #dhikr-container:empty::before {
+            content: 'جاري تحميل الأذكار…';
+            display: block;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 60px 0;
+        }
+
+        /* انتقال ناعم عند تبديل الأقسام */
+        .panel-content.active { animation: panelIn 0.35s ease both; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        #radio-logo { border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
+
+        @media (max-width: 767px) {
+            body { padding: 16px; }
+            header { margin-bottom: 12px; }
+            .tabs-wrapper { margin-bottom: 20px; }
+            .tabs-container {
+                width: 100%;
+                gap: 8px;
+                padding: 6px;
+                border-radius: 20px;
+                scroll-snap-type: x proximity;
+                scroll-padding-inline: 6px;
+            }
+            .tab-btn { min-width: 84px; flex: 0 0 auto; padding: 10px; scroll-snap-align: start; }
+            .box-card { padding: 18px; border-radius: 22px; }
+            .pulse-post-card { padding: 16px; border-radius: 18px; }
+            .pulse-post-text { font-size: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
     </style>
 
